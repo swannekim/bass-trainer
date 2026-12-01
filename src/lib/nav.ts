@@ -1,4 +1,4 @@
-import { Gauge, Guitar, Target, type LucideIcon } from "lucide-react";
+import { Drum, Gauge, Guitar, Target, type LucideIcon } from "lucide-react";
 
 export interface NavEntry {
   path: string;
@@ -15,4 +15,5 @@ export const NAV: readonly NavEntry[] = [
   { path: "/", label: "지판", icon: Guitar },
   { path: "/quiz", label: "퀴즈", icon: Target },
   { path: "/tuner", label: "조율", icon: Gauge },
+  { path: "/rhythm", label: "리듬", icon: Drum },
 ];

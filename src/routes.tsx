@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { HomePage } from "@/pages/home";
 import { QuizPage } from "@/pages/quiz";
+import { RhythmPage } from "@/pages/rhythm";
 import { TunerPage } from "@/pages/tuner";
 
 export interface AppRoute {
@@ -26,4 +27,5 @@ export const routes: AppRoute[] = [
   { ...NAV[0], element: <HomePage /> },
   { ...NAV[1], element: <QuizPage /> },
   { ...NAV[2], element: <TunerPage /> },
+  { ...NAV[3], element: <RhythmPage /> },
 ];

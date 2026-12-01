@@ -1,14 +1,15 @@
-# Bass Fretboard Note Trainer
+# Bass Trainer
 
 **English** | [한국어](README-KR.md)
 
-A fretboard practice app for a four-string bass in standard tuning (E·A·D·G). Designed for phones in landscape orientation, it has three tabs.
+A practice app for four-string bass in standard tuning (E·A·D·G). Designed for phones in landscape orientation, it has four tabs.
 
 | Tab | Route | What it does |
 |---|---|---|
 | Fretboard | `/` | Tap a string or fret to hear its note |
 | Quiz | `/quiz` | Find a note on the fretboard from its name |
 | Tuner | `/tuner` | Use the microphone to tune the open E·A·D·G strings |
+| Rhythm | `/rhythm` | Read a scrolling score and press and release strings in time |
 
 ## Features
 
@@ -36,6 +37,13 @@ A fretboard practice app for a four-string bass in standard tuning (E·A·D·G).
 - Uses the YIN pitch-detection algorithm. Harmonics help detect the low E (41 Hz), which phone microphones can struggle to pick up.
 - The microphone starts only when you press the button. It stops when you select **Turn off microphone** or switch to another tab.
 
+### Rhythm
+- Follow a scrolling 4/4 bass-clef score. Press the indicated string as the note reaches the playhead, hold it for its duration, and release it. Leave rests silent. On a keyboard, use **1–4** to play the strings.
+- Work through 47 exercises across 10 levels, from steady beats and rests to sixteenth notes, syncopation, and examples.
+- Listen to a demo, set a tempo from 30 to 200 BPM for each exercise, choose repeats and metronome settings, or calibrate timing for your device. Drag the score to browse while stopped.
+- Get separate feedback on timing and note length, plus accuracy, combos, and bars to revisit. **90% or higher passes.** Settings and best results are stored in your browser.
+- Keeps the screen awake during practice on supported browsers.
+
 ## Getting started
 
 Requirements: Node.js 20.19 or later (22 LTS recommended).
@@ -59,19 +67,20 @@ Open the URL printed in the terminal, normally http://127.0.0.1:5173. If another
 `npm run check`, which runs type, build, and lint checks together, requires [Bun](https://bun.sh).
 
 ### Using a phone
-- With your computer and phone on the same Wi-Fi network, run `npm run dev -- --host` and open the Network URL shown in the terminal on your phone to try the fretboard and quiz.
-- **The tuner microphone requires HTTPS or localhost.** Deploy over HTTPS to use the tuner on your phone.
-- When deploying a standard build (`npm run build`), configure the host's SPA fallback or rewrite rules to serve `index.html` for every route, so direct visits and reloads at `/quiz` and `/tuner` work. A separate GitHub Pages build is available as described below.
+- With your computer and phone on the same Wi-Fi network, run `npm run dev -- --host` and open the Network URL from the terminal on your phone to try the fretboard, quiz, and rhythm trainer.
+- **The tuner microphone and rhythm screen wake lock require HTTPS or localhost.** Wake lock also depends on browser support.
+- When deploying a standard build (`npm run build`), configure the host's SPA fallback to serve `index.html` for direct visits and reloads at `/quiz`, `/tuner`, and `/rhythm`.
 
 ### GitHub Pages
 
 npm is needed only at build time. GitHub Pages hosts the generated HTML, CSS, and JavaScript; no separate Node.js server or Bun installation is required.
 
-- App: https://swannekim.github.io/bass-fretboard-note-trainer/
-- Quiz: https://swannekim.github.io/bass-fretboard-note-trainer/#/quiz
-- Tuner: https://swannekim.github.io/bass-fretboard-note-trainer/#/tuner
+- App: https://swannekim.github.io/bass-trainer/
+- Quiz: https://swannekim.github.io/bass-trainer/#/quiz
+- Tuner: https://swannekim.github.io/bass-trainer/#/tuner
+- Rhythm: https://swannekim.github.io/bass-trainer/#/rhythm
 
-The Pages build uses hash routes such as `#/quiz` and `#/tuner`. Direct links and reloads work without server rewrites or a `404.html` workaround. Because the site uses HTTPS, the tuner can access the microphone once you grant permission.
+The Pages build uses hash routes such as `#/quiz`, `#/tuner`, and `#/rhythm`. Direct links and reloads work without server rewrites or a `404.html` workaround. The tuner can use the microphone over HTTPS once you grant permission.
 
 In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. On each push to `main`, `.github/workflows/deploy-pages.yml` installs npm dependencies, checks types, builds for Pages, and deploys `dist/`. You can also deploy manually through **Actions → Deploy GitHub Pages → Run workflow**.
 
@@ -80,10 +89,28 @@ To preview a Pages build locally:
 ```bash
 npm ci
 npm run build:pages
-npm run preview -- --base=/bass-fretboard-note-trainer/
+npm run preview -- --base=/bass-trainer/
 ```
 
-Open http://localhost:4173/bass-fretboard-note-trainer/. Automated deployment uses the path from the Pages configuration; manual builds default to `/bass-fretboard-note-trainer/`. Use Vite's `--base` option for a different path. The existing routing behavior of `npm run dev` and `npm run build` is unchanged.
+Open http://localhost:4173/bass-trainer/. Automated deployment uses the path from the Pages configuration; manual builds default to `/bass-trainer/`. Use Vite's `--base` option for a different path. The existing routing behavior of `npm run dev` and `npm run build` is unchanged.
+
+## Adding rhythm exercises
+
+Add an exercise to the desired level in `LEVELS` in `src/lib/rhythm-exercises.ts`. Each bar is a space-separated sequence of tokens that must add up to four beats in 4/4.
+
+| Token | Meaning |
+|---|---|
+| `w` `h` `q` `e` `s` | Whole, half, quarter, eighth, and sixteenth notes |
+| `.` after the duration | Dotted note |
+| `string/fret` after the duration | Example: `q3/5` is a quarter note on string 3, fret 5 |
+| `r` after the duration | Rest; for example, `er` is an eighth rest |
+| Trailing `~` | Tie to the next note; rests cannot be tied |
+
+Supply the exercise ID (the prefix is the level), title, bars, starting tempo, and optional target tempo:
+
+```ts
+ex("10-9", "New exercise", ["q3/5 e3/7 e3/5 qr q4/5", "w3/5"], 60, { target: 80 }),
+```
 
 ## Code structure
 
@@ -94,6 +121,7 @@ Files implementing the app's features:
 | `src/pages/home.tsx` | Fretboard tab |
 | `src/pages/quiz.tsx` | Quiz tab |
 | `src/pages/tuner.tsx` | Tuner tab |
+| `src/pages/rhythm.tsx`, `src/components/rhythm-strip.tsx` | Rhythm tab and scrolling score |
 | `src/components/fretboard.tsx` | Fretboard rendering, touch handling, and cell highlighting |
 | `src/components/trainer-tabs.tsx`, `src/components/pill.tsx` | Tabs and buttons |
 | `src/lib/fretboard.ts` | String, fret, and note model; sharp/flat notation; layout calculations |
@@ -103,7 +131,9 @@ Files implementing the app's features:
 | `src/lib/tuner.ts` | Tuning logic: cents calculation, needle stabilization, and pass conditions |
 | `src/hooks/use-mic-tuner.ts` | Microphone start and stop |
 | `src/hooks/use-trainer-chrome.ts` | Dark appearance and orientation detection |
-| `src/lib/store.ts` | Shared settings such as mirrored layout and octave shift |
+| `src/lib/store.ts`, `src/lib/persist.ts` | Shared settings and saved rhythm settings and records |
+| `src/lib/rhythm.ts`, `src/lib/notation.ts`, `src/lib/rhythm-exercises.ts` | Rhythm model, notation, and exercise library |
+| `src/lib/rhythm-judge.ts`, `src/lib/rhythm-runner.ts`, `src/lib/rhythm-style.ts` | Scoring, playback and calibration, and rhythm colors |
 | `src/lib/nav.ts`, `src/routes.tsx` | Tab definitions and page routing |
 | `src/index.css` | Colors, theme, and animations |
 
@@ -122,7 +152,7 @@ The project's original code is provided under the **GNU Affero General Public Li
 - If you make a modified version available over a network, you must offer users interacting with that version a way to obtain its corresponding source.
 - The program is provided **without any warranty**. The full license governs the precise rights, obligations, and disclaimers.
 
-Original source: https://github.com/swannekim/bass-fretboard-note-trainer
+Original source: https://github.com/swannekim/bass-trainer
 
 Every app tab includes a **소스 · AGPL** ("Source · AGPL") link to the source code and license. When deploying a modified fork, update the link in `src/components/trainer-tabs.tsx` and the source notice in `vite.config.ts` to point to **the corresponding source of the modified version you actually provide**. Linking only to this upstream repository does not fulfill the source-offer obligation for your modifications.
 

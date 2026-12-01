@@ -1,14 +1,15 @@
-# Bass Fretboard Note Trainer
+# Bass Trainer
 
 [English](README.md) | **한국어**
 
-4현 베이스(표준 튜닝 E·A·D·G) 지판 연습 앱이에요. 휴대폰을 가로로 눕혀서 쓰도록 만들었고, 탭이 세 개 있어요.
+4현 베이스(표준 튜닝 E·A·D·G) 연습 앱이에요. 휴대폰을 가로로 눕혀서 쓰도록 만들었고, 탭이 네 개 있어요.
 
 | 탭 | 주소 | 하는 일 |
 |---|---|---|
 | 지판 | `/` | 줄·프렛을 누르면 그 음이 소리 나요 |
 | 퀴즈 | `/quiz` | 음이름을 보고 지판에서 위치를 찾아요 |
 | 조율 | `/tuner` | 마이크로 개방현 E·A·D·G 음정을 맞춰요 |
+| 리듬 | `/rhythm` | 악보를 보면서 박자에 맞춰 줄을 눌렀다 떼요 |
 
 ## 기능
 
@@ -36,6 +37,13 @@
 - 음정 검출은 YIN 알고리즘이에요. 휴대폰 마이크가 잘 못 잡는 저음 E(41 Hz)도 배음으로 계산해요.
 - 마이크는 버튼을 눌렀을 때만 켜지고, **마이크 끄기**를 누르거나 다른 탭으로 가면 꺼져요.
 
+### 리듬
+- 낮은음자리표 4/4 악보가 흘러가요. 음표가 세로선에 닿을 때 표시된 줄을 누르고, 음표 길이만큼 유지한 뒤 떼세요. 쉼표에서는 손을 떼요. PC에서는 키보드 **1–4**로 연주할 수 있어요.
+- 10단계, 47개 연습으로 정박·긴 음표·쉼표부터 16분음표·싱코페이션·예제까지 익혀요.
+- **듣기**, ♩=30–200의 연습별 빠르기, 반복·메트로놈·카운트 설정, 터치와 소리 지연을 맞추는 **싱크 보정**을 제공해요. 멈춘 상태에서는 악보를 옆으로 끌 수 있어요.
+- 누르는 타이밍과 길이를 따로 판정해요. 정확도·콤보·다시 볼 마디를 보여주고, **90% 이상이면 통과**예요. 설정과 최고 기록은 브라우저에 저장돼요.
+- 지원하는 브라우저에서는 연습 중 화면이 꺼지지 않아요.
+
 ## 실행 방법
 
 필요한 것: Node.js 20.19 이상(22 LTS 권장)
@@ -59,19 +67,20 @@ npm run dev
 `npm run check`(타입·빌드·스타일 검사를 한 번에)는 [Bun](https://bun.sh)이 설치돼 있어야 돼요.
 
 ### 휴대폰에서 쓰려면
-- PC와 휴대폰이 같은 Wi-Fi일 때 `npm run dev -- --host`로 띄우고, 휴대폰에서 터미널에 나온 Network 주소를 열면 지판·퀴즈를 바로 써볼 수 있어요.
-- **조율 탭의 마이크는 HTTPS 주소(또는 localhost)에서만 켜져요.** 휴대폰에서 조율까지 쓰려면 HTTPS로 배포하세요.
-- 일반 빌드(`npm run build`)를 배포할 때는 `/quiz`, `/tuner` 주소로 바로 들어오거나 새로고침해도 열리도록, 모든 경로를 `index.html`로 돌려주는 설정(호스팅 서비스의 SPA / rewrite 설정)을 켜 주세요. GitHub Pages용 빌드는 아래처럼 별도로 제공해요.
+- PC와 휴대폰이 같은 Wi-Fi일 때 `npm run dev -- --host`로 띄우고, 휴대폰에서 터미널에 나온 Network 주소를 열면 지판·퀴즈·리듬을 바로 써볼 수 있어요.
+- **조율 탭의 마이크와 리듬 탭의 화면 꺼짐 방지는 HTTPS(또는 localhost)가 필요해요.** 화면 꺼짐 방지 지원 여부는 브라우저에 따라 달라요.
+- 일반 빌드(`npm run build`)를 배포할 때는 `/quiz`, `/tuner`, `/rhythm` 주소로 바로 들어오거나 새로고침해도 열리도록, 앱 경로를 `index.html`로 돌려주는 SPA 설정을 켜 주세요.
 
 ### GitHub Pages
 
 npm은 빌드할 때만 필요해요. GitHub Pages에는 완성된 HTML·CSS·JavaScript만 올라가며, 별도 Node.js 서버나 Bun은 필요하지 않아요.
 
-- 사이트: https://swannekim.github.io/bass-fretboard-note-trainer/
-- 퀴즈: https://swannekim.github.io/bass-fretboard-note-trainer/#/quiz
-- 조율: https://swannekim.github.io/bass-fretboard-note-trainer/#/tuner
+- 사이트: https://swannekim.github.io/bass-trainer/
+- 퀴즈: https://swannekim.github.io/bass-trainer/#/quiz
+- 조율: https://swannekim.github.io/bass-trainer/#/tuner
+- 리듬: https://swannekim.github.io/bass-trainer/#/rhythm
 
-Pages 빌드는 `#/quiz`, `#/tuner`처럼 해시 라우팅을 사용해요. 링크를 직접 열거나 새로고침해도 서버 rewrite나 `404.html` 우회 없이 동작해요. HTTPS이므로 조율 탭에서 마이크 권한을 허용하면 마이크를 사용할 수 있어요.
+Pages 빌드는 `#/quiz`, `#/tuner`, `#/rhythm`처럼 해시 라우팅을 사용해요. 링크를 직접 열거나 새로고침해도 서버 rewrite나 `404.html` 우회 없이 동작해요. HTTPS이므로 권한을 허용하면 조율 탭에서 마이크를 사용할 수 있어요.
 
 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정하세요. `.github/workflows/deploy-pages.yml`이 `main`에 push할 때마다 npm 설치·타입 검사·Pages 빌드 후 `dist/`를 배포해요. **Actions → Deploy GitHub Pages → Run workflow**로 수동 배포도 가능해요.
 
@@ -80,10 +89,28 @@ Pages 빌드는 `#/quiz`, `#/tuner`처럼 해시 라우팅을 사용해요. 링�
 ```bash
 npm ci
 npm run build:pages
-npm run preview -- --base=/bass-fretboard-note-trainer/
+npm run preview -- --base=/bass-trainer/
 ```
 
-http://localhost:4173/bass-fretboard-note-trainer/ 에서 확인하세요. 자동 배포는 Pages 설정의 경로를 사용하고, 수동 빌드의 기본 경로는 `/bass-fretboard-note-trainer/`예요. 다른 경로는 Vite의 `--base` 옵션으로 지정할 수 있어요. 기존 `npm run dev`와 `npm run build`의 라우팅 방식은 그대로예요.
+http://localhost:4173/bass-trainer/ 에서 확인하세요. 자동 배포는 Pages 설정의 경로를 사용하고, 수동 빌드의 기본 경로는 `/bass-trainer/`예요. 다른 경로는 Vite의 `--base` 옵션으로 지정할 수 있어요. 기존 `npm run dev`와 `npm run build`의 라우팅 방식은 그대로예요.
+
+## 리듬 연습 추가하기
+
+`src/lib/rhythm-exercises.ts`의 `LEVELS`에서 원하는 단계의 `exercises`에 연습을 추가하세요. 각 마디는 공백으로 구분한 토큰의 모음이며, 4/4에서 길이 합이 4박이어야 해요.
+
+| 토큰 | 뜻 |
+|---|---|
+| `w` `h` `q` `e` `s` | 온음표 · 2분 · 4분 · 8분 · 16분 |
+| 길이 뒤 `.` | 점음표 |
+| 길이 뒤 `줄/프렛` | 예: `q3/5` = 4분음표, 3번줄 5프렛 |
+| 길이 뒤 `r` | 예: `er` = 8분쉼표 |
+| 끝에 `~` | 다음 음과 붙임줄. 쉼표에는 붙일 수 없어요. |
+
+인자는 연습 ID(하이픈 앞은 단계), 이름, 마디 목록, 시작 빠르기, 선택 사항인 목표 빠르기 순서예요.
+
+```ts
+ex("10-9", "새 연습", ["q3/5 e3/7 e3/5 qr q4/5", "w3/5"], 60, { target: 80 }),
+```
 
 ## 코드 구조
 
@@ -94,6 +121,7 @@ http://localhost:4173/bass-fretboard-note-trainer/ 에서 확인하세요. 자�
 | `src/pages/home.tsx` | 지판 탭 |
 | `src/pages/quiz.tsx` | 퀴즈 탭 |
 | `src/pages/tuner.tsx` | 조율 탭 |
+| `src/pages/rhythm.tsx`, `src/components/rhythm-strip.tsx` | 리듬 탭과 스크롤 악보 |
 | `src/components/fretboard.tsx` | 지판 그리기 · 터치 처리 · 칸 강조 |
 | `src/components/trainer-tabs.tsx`, `src/components/pill.tsx` | 탭과 버튼 |
 | `src/lib/fretboard.ts` | 줄·프렛·음 모델, ♯/♭ 표기, 배치 계산 |
@@ -103,7 +131,9 @@ http://localhost:4173/bass-fretboard-note-trainer/ 에서 확인하세요. 자�
 | `src/lib/tuner.ts` | 조율 판정(센트 계산, 바늘 안정화, 통과 조건) |
 | `src/hooks/use-mic-tuner.ts` | 마이크 켜기 · 끄기 |
 | `src/hooks/use-trainer-chrome.ts` | 어두운 화면 고정 · 가로/세로 감지 |
-| `src/lib/store.ts` | 탭끼리 공유하는 설정(좌우 반전, 옥타브 등) |
+| `src/lib/store.ts`, `src/lib/persist.ts` | 공유 설정과 리듬 설정·기록 저장 |
+| `src/lib/rhythm.ts`, `src/lib/notation.ts`, `src/lib/rhythm-exercises.ts` | 리듬 모델, 기보, 연습 목록 |
+| `src/lib/rhythm-judge.ts`, `src/lib/rhythm-runner.ts`, `src/lib/rhythm-style.ts` | 채점, 재생·싱크 보정, 색상 |
 | `src/lib/nav.ts`, `src/routes.tsx` | 탭 목록과 페이지 연결 |
 | `src/index.css` | 색 · 테마 · 애니메이션 |
 
@@ -122,7 +152,7 @@ Copyright (C) 2026 swannekim.
 - 수정본을 네트워크를 통해 제공하면, 그 수정본과 상호작용하는 이용자에게 해당 소스를 받을 수 있는 방법을 제공해야 합니다.
 - 프로그램은 **어떠한 보증도 없이** 제공됩니다. 정확한 권리·의무와 면책 범위는 라이선스 전문을 따릅니다.
 
-원본 소스: https://github.com/swannekim/bass-fretboard-note-trainer
+원본 소스: https://github.com/swannekim/bass-trainer
 
 앱의 모든 탭에서 **소스 · AGPL** 링크로 소스와 라이선스를 확인할 수 있습니다. 포크한 수정본을 배포할 때는 `src/components/trainer-tabs.tsx`의 링크와 `vite.config.ts`의 소스 안내를 **실제로 제공하는 수정본의 해당 소스**로 변경하세요. 이 저장소를 가리키는 것만으로 수정본의 소스 제공 의무가 충족되지는 않습니다.
 

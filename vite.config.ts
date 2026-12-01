@@ -124,7 +124,7 @@ export default defineConfig(({ mode }) => {
   // URL Vite emits (`/@vite/client`, `/src/...`, `/@fs/...`) is prefixed
   // with this base, so the runtime proxy route matches. Fall back to "./"
   // for non-session contexts (e.g., `bun run build` on a dev machine).
-  const base = env.VITE_BASE || (mode === "github-pages" ? "/bass-fretboard-note-trainer/" : "./");
+  const base = env.VITE_BASE || (mode === "github-pages" ? "/bass-trainer/" : "./");
   // Intentional: visible at dev-server startup so we can confirm which base Vite
   // is actually using when debugging proxy issues. Safe to leave in — only runs
   // once per `vite` invocation.
@@ -179,7 +179,7 @@ export default defineConfig(({ mode }) => {
       write: process.env.VITE_CHECK_MODE !== "true",
       rollupOptions: {
         output: {
-          banner: "/*! Bass Fretboard Note Trainer | Copyright (C) 2026 swannekim\n * SPDX-License-Identifier: AGPL-3.0-only\n * Source: https://github.com/swannekim/bass-fretboard-note-trainer\n * No warranty. Third-party components retain their own licenses.\n */",
+          banner: "/*! Bass Trainer | Copyright (C) 2026 swannekim\n * SPDX-License-Identifier: AGPL-3.0-only\n * Source: https://github.com/swannekim/bass-trainer\n * No warranty. Third-party components retain their own licenses.\n */",
           // Produce one JS chunk (no code-splitting on dynamic
           // imports). A single chunk benefits small SPAs (one network
           // round-trip for first paint, no async chunk waterfall). Flip

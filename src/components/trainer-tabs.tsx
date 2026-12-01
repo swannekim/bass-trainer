@@ -41,7 +41,7 @@ export function TrainerTabs() {
           </NavLink>
         ))}
         <a
-          href="https://github.com/swannekim/bass-fretboard-note-trainer#license"
+          href="https://github.com/swannekim/bass-trainer#license"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="소스 코드 및 AGPL-3.0 라이선스 (새 탭)"

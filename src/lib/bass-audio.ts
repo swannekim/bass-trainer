@@ -55,17 +55,48 @@ export function unlockAudio(): void {
   if (c && c.state !== "running") void c.resume();
 }
 
+/** The shared context (created on first use), for pages that schedule their own sounds. */
+export function getAudioContext(): AudioContext | null {
+  return getContext();
+}
+
+export interface PluckOptions {
+  /** Context time to start at (default: now). */
+  when?: number;
+  /** Release automatically this many seconds after the start. */
+  hold?: number;
+  /** Ring longer with a slower decay, until `release()` is called. */
+  sustain?: boolean;
+}
+
+/** A sounding (or scheduled) string. */
+export interface Voice {
+  /** Mute it like a released fret: a quick fade at `at` (default: now). */
+  release: (at?: number) => void;
+  /** Silence it now, including a voice that has not started yet. */
+  cancel: () => void;
+}
+
 /**
  * Synthesize one plucked string at `freq` Hz. Polyphonic: every call creates
- * its own source → tone filter → envelope chain feeding the shared master.
+ * its own source → tone filter → envelope → gate chain feeding the shared
+ * master. Callers that ignore the returned voice get the classic 2-second
+ * ringing pluck.
  */
-export function pluck(freq: number, velocity = 1): void {
+export function pluck(freq: number, velocity = 1, options: PluckOptions = {}): Voice | null {
   const c = getContext();
-  if (!c || !master) return;
+  if (!c || !master) return null;
   if (c.state !== "running") void c.resume();
 
   const sr = c.sampleRate;
-  const duration = 2.2;
+  const start = Math.max(c.currentTime, options.when ?? c.currentTime);
+  const held = options.hold !== undefined || options.sustain === true;
+  const duration =
+    options.hold !== undefined
+      ? Math.min(4, Math.max(0.2, options.hold + 0.25))
+      : options.sustain
+        ? 4
+        : 2.2;
   const length = Math.floor(sr * duration);
 
   // ── Karplus–Strong loop with fractional-delay tuning ────────────────────
@@ -123,21 +154,58 @@ export function pluck(freq: number, velocity = 1): void {
   tone.Q.value = 0.8;
 
   const env = c.createGain();
-  const now = c.currentTime;
   const peak = 0.6 * velocity;
-  env.gain.setValueAtTime(peak, now);
-  env.gain.setValueAtTime(peak, now + 0.04);
-  env.gain.exponentialRampToValueAtTime(peak * 0.06, now + 1.8);
-  env.gain.linearRampToValueAtTime(0, now + 2.1);
+  env.gain.setValueAtTime(peak, start);
+  env.gain.setValueAtTime(peak, start + 0.04);
+  if (held) {
+    // Held notes sustain longer; the gate below ends them on release.
+    env.gain.exponentialRampToValueAtTime(peak * 0.3, start + Math.max(0.3, duration - 0.6));
+    env.gain.linearRampToValueAtTime(0, start + duration - 0.05);
+  } else {
+    env.gain.exponentialRampToValueAtTime(peak * 0.06, start + 1.8);
+    env.gain.linearRampToValueAtTime(0, start + 2.1);
+  }
+
+  const gate = c.createGain();
+  gate.gain.value = 1;
 
   source.connect(tone);
   tone.connect(env);
-  env.connect(master);
-  source.start(now);
-  source.stop(now + 2.15);
+  env.connect(gate);
+  gate.connect(master);
+  source.start(start);
+  source.stop(start + duration);
   source.onended = () => {
     source.disconnect();
     tone.disconnect();
     env.disconnect();
+    gate.disconnect();
   };
+
+  let released = false;
+  const release = (at?: number) => {
+    if (released) return;
+    released = true;
+    const t = Math.max(c.currentTime, start, at ?? c.currentTime);
+    try {
+      gate.gain.setValueAtTime(1, t);
+      gate.gain.linearRampToValueAtTime(0, t + 0.05);
+      source.stop(t + 0.07);
+    } catch {
+      // already stopped
+    }
+  };
+  const cancel = () => {
+    released = true;
+    const now = c.currentTime;
+    try {
+      gate.gain.cancelScheduledValues(0);
+      gate.gain.setValueAtTime(0, now);
+      source.stop(Math.max(now, start) + 0.01);
+    } catch {
+      // already stopped
+    }
+  };
+  if (options.hold !== undefined) release(start + options.hold);
+  return { release, cancel };
 }
